@@ -1,0 +1,37 @@
+cat > .gitignore << 'EOF'
+# ───── Secrets : NE JAMAIS pousser clés & certificats ─────
+certs/
+*.key
+*.crt
+*.csr
+*.srl
+*.pem
+*.p12
+*.pfx
+.env.local
+*.secret
+
+# ───── Résultats volumineux / captures ─────
+results/*.pcap
+results/*.log
+*.cap
+
+# ───── Python ─────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ───── Docker ─────
+*.pid
+
+# ───── OS / éditeurs ─────
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+EOF
