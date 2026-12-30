@@ -68,12 +68,19 @@ Switch profiles by editing `.env` (`PROFILE`, `PORT`, `MQ_USER`, `MQ_PASS`, `MTL
 ## 📁 Repository Structure
 .
 ├── docker-compose.yml # 5 containers + isolated network
+
 ├── .env # selects the active profile
+
 ├── profiles/c0..c3/ # Mosquitto configs (passwd, acl, mosquitto.conf)
+
 ├── certs/ # CA + broker + client certs (git-ignored)
+
 ├── scripts/ # device scripts + attack/defense/benchmark scripts
+
 ├── attacker/Dockerfile # attacker image
+
 ├── results/ # measurements (CSV, pcap)
+
 └── report/ # final report
 
 ---
