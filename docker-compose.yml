@@ -1,0 +1,51 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    container_name: mqtt-broker
+    restart: unless-stopped
+    ports: [ "1883:1883", "8883:8883" ]
+    volumes:
+      - ./profiles/${PROFILE:-c0}:/mosquitto/config:ro
+      - ./certs:/mosquitto/certs:ro
+    networks: [ mqttnet ]
+
+  publisher:
+    image: eclipse-mosquitto:2
+    depends_on: [ broker ]
+    environment:
+      - PORT=${PORT:-1883}
+      - MQ_USER=${MQ_USER:-}
+      - MQ_PASS=${MQ_PASS:-}
+      - MTLS=${MTLS:-0}
+    volumes: [ "./scripts:/scripts:ro", "./certs:/certs:ro" ]
+    entrypoint: ["sh","/scripts/publisher.sh"]
+    networks: [ mqttnet ]
+
+  dashboard:
+    image: eclipse-mosquitto:2
+    depends_on: [ broker ]
+    environment: [ "PORT=${PORT:-1883}", "MQ_USER=${MQ_USER:-}", "MQ_PASS=${MQ_PASS:-}", "MTLS=${MTLS:-0}" ]
+    volumes: [ "./scripts:/scripts:ro", "./certs:/certs:ro" ]
+    entrypoint: ["sh","/scripts/subscriber.sh"]
+    networks: [ mqttnet ]
+
+  climatiseur:
+    image: eclipse-mosquitto:2
+    depends_on: [ broker ]
+    environment: [ "PORT=${PORT:-1883}", "MQ_USER=${MQ_USER:-}", "MQ_PASS=${MQ_PASS:-}", "MTLS=${MTLS:-0}" ]
+    volumes: [ "./scripts:/scripts:ro", "./certs:/certs:ro" ]
+    entrypoint: ["sh","/scripts/actuator.sh"]
+    networks: [ mqttnet ]
+
+  attacker:
+    build: ./attacker
+    depends_on: [ broker ]
+    cap_add: [ NET_ADMIN, NET_RAW ]
+    volumes: [ "./scripts:/scripts", "./certs:/certs:ro", "./results:/results" ]
+    command: sleep infinity
+    networks: [ mqttnet ]
+
+networks:
+  mqttnet:
+    driver: bridge
+    ipam: { config: [ { subnet: 172.30.0.0/24 } ] }
