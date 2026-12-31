@@ -46,15 +46,13 @@ No physical hardware required — the "sensor" is a script generating random val
 
 ```bash
 # 1. Clone
-git clone https://github.com/<account>/mqtt-security-hardening-lab.git
+git clone https://github.com/oussemalouati4/mqtt-security-hardening-lab.git
 cd mqtt-security-hardening-lab
 
-# 2. Generate certificates & password files
-./scripts/gen_certs.sh
-./scripts/gen_passwd.sh
+# 2. Generate the certificates (required before the first start)
+bash scripts/gen_certs.sh
 
 # 3. Launch the lab (profile C0 by default)
-chmod +x scripts/*.sh
 docker compose up -d --build
 
 # 4. Watch it work
@@ -66,22 +64,18 @@ Switch profiles by editing `.env` (`PROFILE`, `PORT`, `MQ_USER`, `MQ_PASS`, `MTL
 ---
 
 ## 📁 Repository Structure
+
+```text
 .
-├── docker-compose.yml # 5 containers + isolated network
+├── docker-compose.yml     5 containers + isolated network
+├── .env                   active profile (C0 by default)
+├── profiles/              one Mosquitto configuration per profile
+├── scripts/               devices, certificates, attacks, benchmarks
+├── attacker/Dockerfile    attacker image
+└── results/               measurements (CSV)
+```
 
-├── .env # selects the active profile
-
-├── profiles/c0..c3/ # Mosquitto configs (passwd, acl, mosquitto.conf)
-
-├── certs/ # CA + broker + client certs (git-ignored)
-
-├── scripts/ # device scripts + attack/defense/benchmark scripts
-
-├── attacker/Dockerfile # attacker image
-
-├── results/ # measurements (CSV, pcap)
-
-└── report/ # final report
+`certs/` is generated locally by `scripts/gen_certs.sh` and never committed.
 
 ---
 
@@ -89,13 +83,15 @@ Switch profiles by editing `.env` (`PROFILE`, `PORT`, `MQ_USER`, `MQ_PASS`, `MTL
 
 | Attack | Property | C0 | C1 | C2 | C3 |
 |--------|----------|:--:|:--:|:--:|:--:|
-| Sniffing | Confidentiality | ❌ | ❌ | ✅ | ✅ |
-| Brute force | Authentication | n/a | ❌ | ❌ | ✅ |
-| Unauthorized / wildcard | Authorization | ❌ | ❌ | ✅ | ✅ |
-| MiTM tampering | Integrity | ❌ | ❌ | ✅ | ✅ |
-| DoS (flood / SlowTT) | Availability | ❌ | ⚠️ | ⚠️ | ✅ |
+| Sniffing | Confidentiality | ❌ | 🔜 | ✅ | 🔜 |
+| Wildcard subscription | Authorization | ❌ | 🔜 | 🔜 | 🔜 |
+| Brute force | Authentication | n/a | 🔜 | 🔜 | 🔜 |
+| MiTM tampering | Integrity | 🔜 | 🔜 | 🔜 | 🔜 |
+| DoS (flood / SlowTT) | Availability | 🔜 | 🔜 | 🔜 | 🔜 |
 
-❌ attack succeeds · ⚠️ partial · ✅ blocked *(filled with real measurements)*
+❌ attack succeeds · ✅ blocked · 🔜 not tested yet
+
+C2 currently runs TLS only: passwords and ACLs are not integrated yet. Mutual TLS is tested alone in `profiles/c3-mtls`, where a client without a certificate is refused.
 
 ---
 
@@ -111,15 +107,14 @@ Switch profiles by editing `.env` (`PROFILE`, `PORT`, `MQ_USER`, `MQ_PASS`, `MTL
 
 ## 📚 References
 
-1. Sousa et al., *MQTT attacks in a simulated smart home*, arXiv 2026.
-2. Derkach et al., *Security evaluation of MQTT configurations*, CEUR 2026.
-3. Husnain et al., *MQTT vulnerability analysis & Suricata parsing*, MDPI Sensors 2022.
-4. Hadded et al., *DoS taxonomy for MQTT (SlowTT)*, SOFTCOM 2022.
-5. IOTSECFOR 2021 — *MQTTSA broker auditing tool*.
+1. Sousa et al., *Security Analysis of a Communication Protocol: MQTT*, arXiv:2605.15804, 2026.
+2. Derkach et al., *Testing and assessing the security of the MQTT protocol in IoT environments under simulated cyberattacks*, CEUR-WS Vol-4223, 2026.
+3. Husnain et al., *Preventing MQTT Vulnerabilities Using IoT-Enabled Intrusion Detection System*, Sensors, 2022.
+4. Hadded et al., *An Assessment Platform of Cybersecurity Attacks against the MQTT Protocol using SIEM*, SoftCOM 2022.
+5. IOTSECFOR 2021, MQTT denial-of-service, TLS overhead and MQTTSA: https://st.fbk.eu/complementary/IOTSECFOR2021/
 
 ---
 
 ## ⚠️ Disclaimer
 
 For educational use only, inside the isolated Docker network. Do not run these attacks against systems you do not own.
-EOF
