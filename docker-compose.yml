@@ -41,7 +41,7 @@ services:
     build: ./attacker
     depends_on: [ broker ]
     cap_add: [ NET_ADMIN, NET_RAW ]
-    volumes: [ "./scripts:/scripts", "./certs:/certs:ro", "./results:/results" ]
+    volumes: [ "./scripts:/scripts", "./certs/ca.crt:/certs/ca.crt:ro", "./results:/results" ]
     command: sleep infinity
     networks: [ mqttnet ]
 
