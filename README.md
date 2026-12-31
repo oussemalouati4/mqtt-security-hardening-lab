@@ -95,11 +95,28 @@ C2 currently runs TLS only: passwords and ACLs are not integrated yet. Mutual TL
 
 ---
 
+## 📊 Confidentiality Results (M1)
+
+| Test | Result |
+|------|--------|
+| 10 s network capture on C0 | topic readable, 15 matching lines |
+| Same capture with TLS (C2) | 0 matching lines |
+| Mutual TLS, client without a certificate | refused |
+| Mutual TLS, client with a certificate | accepted |
+| TLS 1.3 handshake, 100 connections | 1.62 ms on average |
+| Message latency, 200 messages | 0.75 ms without TLS, 0.86 ms with TLS |
+
+Reproduce with `atk_sniff.sh`, `bench_handshake.sh` and `bench_latency.sh`. Raw timings are in `results/`. All tests ran on a single machine.
+
+The complete `c3` profile starts only once the password and ACL files are added.
+
+---
+
 ## 👥 Team & Responsibilities
 
 | Member | Axis |
 |--------|------|
-| M1 | Confidentiality — sniffing attack, TLS/mTLS, certificate management, global benchmarks |
+| M1 (Oussema Louati) | Shared Docker lab. Confidentiality — sniffing attack, TLS/mTLS, certificate management, global benchmarks |
 | M2 | Access control — brute force, wildcard abuse, authentication, ACL |
 | M3 | Integrity & availability — MiTM tampering, DoS (flood, Last-Will, SlowTT), HMAC, resource limits |
 
