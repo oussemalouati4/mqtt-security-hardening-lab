@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -e
-cd "$(dirname "$0")/../certs"
+cd "$(dirname "$0")/.." && mkdir -p certs && cd certs
 
 echo "=== 1) Autorite de certification (CA maison) ==="
 openssl req -new -x509 -days 365 -nodes -keyout ca.key -out ca.crt \
